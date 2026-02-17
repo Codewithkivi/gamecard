@@ -15,7 +15,8 @@ struct cardmodel: Identifiable {
 struct ContentView: View {
     @State private var cards: [cardmodel] = []
     @State private var Selection1: Int? = nil
-    let cardNames = ["t1","t2"]
+    @State private var gameLevel: Int = 1
+    let cardNames = ["t1","t2","t3","t4","t5"]
     let columns: [GridItem] = [
         GridItem(.flexible()),
         GridItem(.flexible())
@@ -33,6 +34,17 @@ struct ContentView: View {
                     .bold()
                     .font(.largeTitle)
                     .padding()
+                Picker("Level", selection: $gameLevel) {
+                    Text("Easy").tag(2)
+                    Text("Medium").tag(4)
+                    Text("Hard").tag(6)
+                }
+                .pickerStyle(.segmented)
+                .padding()
+                .onChange(of: gameLevel) {
+                    cards = newcard()
+                }
+                
                 LazyVGrid(columns:columns,spacing: 10){
                     ForEach(cards.indices,id: \.self) { index in
                         ZStack{
@@ -64,26 +76,54 @@ struct ContentView: View {
                     }
                     
                 }
+            } .padding(.top,20)
+              .padding(.bottom,20)
+              .padding(.leading,10)
+              .padding(.trailing,10)
+            HStack{
+                Button ( "Back" ){
+                    if gameLevel < cardNames.count  {
+                        gameLevel -= 1
+                    }
+                }
+                .border(Color.black)
+                .padding()
+                .background (Color.black)
+                .cornerRadius(20)
+                
+                Button ( "Restart" ){
+                    Selection1 = nil
+                    cards = newcard()
+                }
+                .border(Color.black)
+                .padding()
+                .background (Color.black)
+                .cornerRadius(20)
+                
+                Button ( "Next" ){
+                    if gameLevel < cardNames.count  {
+                               gameLevel += 1
+                           }
+                }
+                .border(Color.black)
+                .padding()
+                .background (Color.black)
+                .cornerRadius(20)
             }
-            Button ( "Restart" ){
-               
-            }
-            .border(Color.black)
-            .padding()
-            .background (Color.black)
-            .cornerRadius(20)
+            
         }
         
     }
-    func newcard() -> [cardmodel]{
+    func newcard() -> [cardmodel] {
         var newcard: [cardmodel] = []
-        
-        for name in cardNames{
+        let selectedNames = Array(cardNames.prefix(gameLevel))
+        for name in selectedNames {
             newcard.append(cardmodel(name: name))
             newcard.append(cardmodel(name: name))
         }
         return newcard.shuffled()
     }
+    
     
     func hendlecardTap(index: Int){
         if cards[index].ismatched || cards[index].isfaceup {
@@ -101,6 +141,18 @@ struct ContentView: View {
                 }
             }
             Selection1 = nil
+//            if !cards.contains(where: { $0.ismatched == false }) {
+//                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+//                    if gameLevel < cardNames.count {
+//                        gameLevel += 1
+//                        cards = newcard()
+//                    } else {
+//                        print("Game Finished!")
+//                    }
+//                }
+//            }
+            
+            
         }else {
                 Selection1 = index
             }
